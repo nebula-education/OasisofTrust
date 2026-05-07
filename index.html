@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oasis of Trust · Урок для едвайзорів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Questrial&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    /* Nebula brand */
+    --bg: #151821;
+    --bg-deep: #0f1118;
+    --card: #1e2130;
+    --border: #333333;
+    --cream: #F4F4E6;
+    --g9: #999999;
+    --g6: #666666;
+    --g4: #444444;
+    --purple: #6F70F6;
+    --coral: #F06050;
+    --cyan: #5CCEFF;
+    --mint: #57FFA7;
+    --gold: #FFC60A;
+    --magenta: #FF48FF;
+    --serif: 'Lora', Georgia, serif;
+    --sans: 'Questrial', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-deep);
+    color: var(--cream);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    line-height: 1.5;
+  }
+  body {
+    background: var(--bg-deep);
+    min-height: 100vh;
+  }
+
+  /* ===== Drifting brand blobs ===== */
+  .bg-blobs {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    pointer-events: none;
+  }
+  .bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .22;
+    will-change: transform;
+  }
+  .bg-blob.b1 {
+    width: 520px; height: 520px;
+    background: var(--purple);
+    top: 8%; left: -8%;
+    animation: float1 32s ease-in-out infinite;
+  }
+  .bg-blob.b2 {
+    width: 420px; height: 420px;
+    background: var(--cyan);
+    top: 55%; right: -6%;
+    animation: float2 38s ease-in-out infinite;
+  }
+  .bg-blob.b3 {
+    width: 360px; height: 360px;
+    background: var(--magenta);
+    top: 35%; left: 40%;
+    opacity: .12;
+    animation: float3 44s ease-in-out infinite;
+  }
+  @keyframes float1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(60px, -40px) scale(1.06); }
+    66% { transform: translate(-30px, 50px) scale(0.95); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-50px, 30px) scale(1.04); }
+    66% { transform: translate(40px, -40px) scale(0.96); }
+  }
+  @keyframes float3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(70px, -30px) scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-blob { animation: none; }
+  }
+
+  /* ===== HUD ===== */
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 22px;
+    padding: 18px 32px;
+    background: linear-gradient(180deg, rgba(15,17,24,.92) 0%, rgba(15,17,24,0) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--cream);
+    letter-spacing: .5px;
+  }
+  .logo .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--purple); margin: 0 8px 2px 8px;
+    box-shadow: 0 0 12px var(--purple);
+  }
+  .progress-wrap {
+    flex: 1;
+    height: 4px;
+    background: rgba(244,244,230,.06);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--purple), var(--magenta), var(--cyan));
+    box-shadow: 0 0 10px rgba(111,112,246,.5);
+    transition: width .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .score-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(111,112,246,.08);
+    border: 1px solid rgba(111,112,246,.35);
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--cream);
+    font-size: 14px;
+    min-width: 110px;
+    justify-content: center;
+  }
+  .score-pill .xp-tag {
+    font-family: var(--serif);
+    color: var(--purple);
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  #scoreVal { font-variant-numeric: tabular-nums; }
+
+  /* ===== Sections ===== */
+  section {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 110px 6vw 80px;
+  }
+  .container { width: 100%; max-width: 920px; margin: 0 auto; text-align: center; }
+
+  .section-tag {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    color: var(--purple);
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid rgba(111,112,246,.35);
+    border-radius: 4px;
+    margin-bottom: 28px;
+    background: rgba(111,112,246,.05);
+  }
+
+  h1.title, h2.title {
+    font-family: var(--serif);
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 22px;
+  }
+  h1.title { font-size: clamp(40px, 6vw, 64px); }
+  h2.title { font-size: clamp(28px, 4vw, 44px); }
+
+  .subtitle {
+    font-family: var(--sans);
+    font-size: clamp(15px, 1.4vw, 17px);
+    color: var(--g9);
+    max-width: 640px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+  }
+
+  .intro-text {
+    font-family: var(--sans);
+    font-size: clamp(16px, 1.5vw, 18px);
+    color: var(--g9);
+    max-width: 640px;
+    margin: 0 auto 28px;
+    line-height: 1.7;
+    text-align: left;
+  }
+  .intro-text strong { color: var(--cream); font-weight: 600; }
+
+  /* ===== Hero CTA ===== */
+  .cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 38px;
+    border-radius: 6px;
+    background: var(--purple);
+    color: var(--cream);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: .3px;
+    border: none;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+    box-shadow: 0 4px 24px rgba(111,112,246,.35);
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(111,112,246,.5);
+    background: #7d7eff;
+  }
+  .cta.ghost {
+    background: transparent;
+    border: 1.5px solid var(--purple);
+    color: var(--purple);
+    box-shadow: none;
+  }
+  .cta.ghost:hover {
+    background: rgba(111,112,246,.1);
+    color: var(--cream);
+    border-color: #8d8eff;
+  }
+  .cta:disabled {
+    opacity: .5; cursor: not-allowed;
+    transform: none; box-shadow: none;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--g6);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    animation: bounce 2.4s infinite ease-in-out;
+  }
+  .scroll-hint .arrow {
+    width: 18px; height: 18px;
+    border-right: 1.5px solid var(--purple);
+    border-bottom: 1.5px solid var(--purple);
+    transform: rotate(45deg);
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 8px); }
+  }
+
+  /* ===== How-it-works panel ===== */
+  .how-it-works {
+    background: rgba(244,244,230,0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin: 0 auto 28px;
+    max-width: 640px;
+    text-align: left;
+  }
+  .hiw-tag {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hiw-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hiw-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--g9);
+    line-height: 1.55;
+  }
+  .hiw-step strong { color: var(--cream); font-weight: 600; }
+  .hiw-num {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(111,112,246,0.15);
+    border: 1px solid rgba(111,112,246,0.4);
+    color: var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  /* ===== Hero illustration: 3 pillars ===== */
+  .pillars {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 32px auto 28px;
+    max-width: 640px;
+    text-align: left;
+  }
+  @media (max-width: 600px) { .pillars { grid-template-columns: 1fr; } }
+  .pillar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent, var(--purple));
+  }
+  .pillar.p1 { --accent: var(--purple); }
+  .pillar.p2 { --accent: var(--cyan); }
+  .pillar.p3 { --accent: var(--mint); }
+  .pillar h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .pillar p {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--g9);
+    line-height: 1.5;
+  }
+
+  /* ===== Video section ===== */
+  .video-meta {
+    color: var(--g6);
+    font-family: var(--sans);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .video-frame {
+    position: relative;
+    max-width: 800px;
+    margin: 28px auto 22px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0,0,0,.5);
+  }
+  .video-frame iframe {
+    width: 100%; height: 100%;
+    border: 0;
+  }
+
+  /* ===== Practice section ===== */
+  .case-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(111,112,246,0.1);
+    border: 1px solid rgba(111,112,246,0.4);
+    border-radius: 999px;
+    padding: 9px 18px;
+    margin-bottom: 20px;
+    font-family: var(--sans);
+  }
+  .case-counter .cc-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: .3px;
+  }
+  .case-counter .cc-num {
+    color: var(--purple);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .case-counter .cc-divider {
+    width: 1px; height: 14px;
+    background: rgba(111,112,246,0.35);
+  }
+  .case-counter .cc-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .case-counter .cc-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid rgba(111,112,246,0.5);
+    transition: all .3s;
+  }
+  .case-counter .cc-dot.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    box-shadow: 0 0 10px rgba(111,112,246,0.6);
+    transform: scale(1.15);
+  }
+  .case-counter .cc-dot.done {
+    background: rgba(111,112,246,0.6);
+    border-color: var(--purple);
+  }
+  .case-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 30px;
+    margin: 28px auto;
+    max-width: 760px;
+    position: relative;
+    text-align: left;
+  }
+  .case-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--purple);
+    border-radius: 4px 0 0 4px;
+  }
+  .case-quote {
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.9vw, 22px);
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .case-attribution {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--g6);
+    letter-spacing: .5px;
+  }
+
+  /* ===== Confidence Rating ===== */
+  .confidence-block {
+    background: rgba(111,112,246,.04);
+    border: 1px solid rgba(111,112,246,.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+  }
+  .confidence-label {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 6px;
+  }
+  .confidence-question {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--cream);
+    margin-bottom: 18px;
+  }
+  .confidence-dots {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    justify-content: center;
+  }
+  .conf-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--g4);
+    background: transparent;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--g6);
+    font-size: 13px;
+    user-select: none;
+  }
+  .conf-dot:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+  .conf-dot.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: var(--cream);
+    box-shadow: 0 0 14px rgba(111,112,246,.5);
+  }
+  .conf-dot.filled {
+    background: rgba(111,112,246,.18);
+    border-color: var(--purple);
+    color: var(--cream);
+  }
+  .conf-scale-labels {
+    display: flex; justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--g6);
+    letter-spacing: .5px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  /* ===== Answer options ===== */
+  .answers-prompt {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--cream);
+    margin: 24px 0 14px;
+    letter-spacing: .3px;
+  }
+  .answers {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    transition: opacity .4s, max-height .5s;
+  }
+  .answers.locked {
+    opacity: .35;
+    pointer-events: none;
+  }
+  .answer-btn {
+    padding: 18px 22px;
+    background: rgba(244,244,230,.025);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--cream);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all .25s;
+    text-align: left;
+    line-height: 1.55;
+    position: relative;
+  }
+  .answer-btn:hover {
+    border-color: var(--purple);
+    background: rgba(111,112,246,.06);
+    transform: translateX(2px);
+  }
+  .answer-btn.correct {
+    border-color: var(--mint);
+    background: rgba(87,255,167,.08);
+  }
+  .answer-btn.correct::after {
+    content: '✓';
+    position: absolute; top: 14px; right: 18px;
+    color: var(--mint);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .answer-btn.wrong {
+    border-color: var(--coral);
+    background: rgba(240,96,80,.06);
+  }
+  .answer-btn.wrong::after {
+    content: '✗';
+    position: absolute; top: 14px; right: 18px;
+    color: var(--coral);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .answer-btn.faded { opacity: .35; pointer-events: none; }
+
+  /* ===== Calibration feedback ===== */
+  .calibration {
+    margin-top: 22px;
+    padding: 22px 24px;
+    border-radius: 10px;
+    border-left: 3px solid var(--purple);
+    background: rgba(111,112,246,.06);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity .5s, max-height .5s;
+  }
+  .calibration.show {
+    opacity: 1;
+    max-height: 600px;
+  }
+  .calibration .cal-head {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+  .calibration.gold { border-left-color: var(--gold); background: rgba(255,198,10,.06); }
+  .calibration.gold .cal-head { color: var(--gold); }
+  .calibration.mint { border-left-color: var(--mint); background: rgba(87,255,167,.06); }
+  .calibration.mint .cal-head { color: var(--mint); }
+  .calibration.coral { border-left-color: var(--coral); background: rgba(240,96,80,.06); }
+  .calibration.coral .cal-head { color: var(--coral); }
+  .calibration h4 {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--cream);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .calibration p {
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--g9);
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .calibration p:last-child { margin-bottom: 0; }
+  .calibration p strong { color: var(--cream); font-weight: 600; }
+  .next-btn {
+    margin-top: 18px;
+    padding: 11px 24px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--purple);
+    color: var(--purple);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .next-btn:hover {
+    background: var(--purple);
+    color: var(--cream);
+  }
+
+  /* ===== Finale ===== */
+  .final-score {
+    font-family: var(--serif);
+    font-size: clamp(64px, 10vw, 130px);
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1;
+    margin: 14px 0 8px;
+  }
+  .final-score .xp-suffix {
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--purple);
+    margin-left: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .calibration-summary {
+    margin: 36px 0;
+    padding: 28px 30px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .calibration-summary h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .cal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 600px) { .cal-stats { grid-template-columns: 1fr; } }
+  .cal-stat {
+    padding: 16px 18px;
+    background: rgba(244,244,230,.02);
+    border-radius: 10px;
+    border-left: 2px solid var(--g4);
+  }
+  .cal-stat.high { border-left-color: var(--cyan); }
+  .cal-stat.low { border-left-color: var(--gold); }
+  .cal-stat .cs-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--g6);
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+  .cal-stat .cs-num {
+    font-family: var(--serif);
+    font-size: 30px;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .cal-stat .cs-num span {
+    font-size: 18px;
+    color: var(--g9);
+    margin-left: 4px;
+  }
+  .cal-stat .cs-desc {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--g9);
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+  .calibration-verdict {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--cream);
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+  .calibration-verdict .verdict-tag {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-right: 10px;
+  }
+
+  .restart-btn {
+    margin-top: 16px;
+    padding: 11px 26px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--g4);
+    color: var(--g9);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .restart-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* ===== XP popup ===== */
+  .xp-pop {
+    position: fixed; pointer-events: none; z-index: 60;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--mint);
+    text-shadow: 0 0 12px rgba(87,255,167,.5);
+  }
+
+  /* ===== Pulse ring on celebration (calm) ===== */
+  .pulse-ring {
+    position: fixed;
+    pointer-events: none;
+    z-index: 55;
+    border-radius: 50%;
+    border: 2px solid var(--purple);
+    animation: pulseExpand 1.4s ease-out forwards;
+  }
+  @keyframes pulseExpand {
+    0% { width: 60px; height: 60px; opacity: 1; transform: translate(-50%, -50%); }
+    100% { width: 360px; height: 360px; opacity: 0; transform: translate(-50%, -50%); }
+  }
+
+  /* ===== Fullscreen toggle ===== */
+  .fullscreen-btn {
+    position: fixed;
+    bottom: 22px; right: 22px;
+    z-index: 70;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid rgba(111,112,246,.4);
+    color: var(--purple);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 18px rgba(0,0,0,.4), 0 0 14px rgba(111,112,246,.2);
+    transition: all .3s;
+  }
+  .fullscreen-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 24px rgba(0,0,0,.6), 0 0 24px rgba(111,112,246,.4);
+    border-color: var(--purple);
+  }
+  .fullscreen-btn svg { width: 22px; height: 22px; }
+  .fullscreen-btn .fs-tooltip {
+    position: absolute;
+    right: calc(100% + 12px); top: 50%;
+    transform: translateY(-50%) translateX(8px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--cream);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .fullscreen-btn:hover .fs-tooltip {
+    opacity: 1; transform: translateY(-50%) translateX(0);
+  }
+</style>
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="bg-blob b1"></div>
+    <div class="bg-blob b2"></div>
+    <div class="bg-blob b3"></div>
+  </div>
+
+  <header class="hud">
+    <div class="logo">Nebula <span class="dot"></span> урок</div>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="score-pill"><span class="xp-tag">XP</span><span id="scoreVal">0</span></div>
+  </header>
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro">
+    <div class="container">
+      <div class="section-tag">Урок · вступ</div>
+      <h1 class="title">Простір довіри:<br>чесність як довгострокова стратегія</h1>
+      <p class="intro-text">
+        Іноді сесія здається ідеальною — клієнт киває, дякує, надихається. А через тиждень повертається з тим самим запитом. Це не помилка едвайзора — це сигнал, що бракує трохи більшої <strong>глибини контакту</strong>. У цьому уроці ти потренуєш найтоншу навичку: відрізнити <strong>приємну, але не глибоку відповідь</strong> від <strong>м'якої професійної</strong>.
+      </p>
+
+      <div class="how-it-works">
+        <div class="hiw-tag">Як проходити цей урок</div>
+        <div class="hiw-steps">
+          <div class="hiw-step">
+            <div class="hiw-num">1</div>
+            <div>Прочитай <strong>вступ</strong> і подивись <strong>відеолекцію</strong>.</div>
+          </div>
+          <div class="hiw-step">
+            <div class="hiw-num">2</div>
+            <div>У <strong>практиці</strong> для кожного кейсу спочатку обери, наскільки впевнена у своєму прочитанні (5 точок), потім тицяй на варіант відповіді.</div>
+          </div>
+          <div class="hiw-step">
+            <div class="hiw-num">3</div>
+            <div>За правильні дії отримуєш <strong>XP</strong> (лічильник угорі). У фіналі побачиш, наскільки твоя впевненість збігалася з реальною майстерністю — це і є головна цінність уроку.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar p1">
+          <h3>Стабільність</h3>
+          <p>Ти послідовний, тримаєш слово, залишаєшся врівноваженим — клієнт відчуває ґрунт.</p>
+        </div>
+        <div class="pillar p2">
+          <h3>Прийняття без оцінки</h3>
+          <p>Людина може говорити про страхи й помилки, не боячись засудження.</p>
+        </div>
+        <div class="pillar p3">
+          <h3>Внутрішня щирість</h3>
+          <p>Відповідність між твоїм станом і словами. Це відчувається.</p>
+        </div>
+      </div>
+
+      <button class="cta" id="introCta">Розпочати урок &nbsp;↓</button>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section id="video">
+    <div class="container">
+      <div class="section-tag">Урок · відео</div>
+      <h2 class="title">Подивися лекцію</h2>
+      <p class="subtitle">Розбір трьох стовпів простору довіри і прикладу того, як ділитися складним спостереженням, зберігаючи підтримку та повагу.</p>
+
+      <p class="video-meta">▷ натисни play</p>
+      <div class="video-frame">
+        <iframe
+          src="https://drive.google.com/file/d/1EE9YTu7Q_hTZ-8Gu4ZolRhuHJB1p3nV9/preview"
+          allow="autoplay; fullscreen"
+          allowfullscreen></iframe>
+      </div>
+
+      <button class="cta ghost" id="videoDone" style="margin-top: 24px;">Я подивилася &nbsp;→ &nbsp;до практики</button>
+    </div>
+  </section>
+
+  <!-- ============ PRACTICE ============ -->
+  <section id="practice">
+    <div class="container">
+      <div class="section-tag">Урок · практика</div>
+      <h2 class="title">Зчитай ситуацію</h2>
+      <p class="subtitle">Три кейси з реальних сесій. Перед кожним — оціни свою впевненість, потім обери відповідь едвайзора. Калібрація після кожного випадку покаже, як ти знаєш свій рівень майстерності.</p>
+
+      <div id="caseContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============ FINALE ============ -->
+  <section id="finale">
+    <div class="container" style="text-align:center; max-width: 760px; margin: 0 auto;">
+      <div class="section-tag">Урок · підсумок</div>
+      <h2 class="title">Готово</h2>
+      <div class="final-score"><span id="finalScore">0</span><span class="xp-suffix">XP</span></div>
+      <p class="subtitle" style="margin: 0 auto 20px;">Простір довіри — це не про "бути зручним". Це про достатню надійність, щоб поряд з тобою людина могла дозволити собі більше щирості.</p>
+
+      <div class="calibration-summary">
+        <h3>Калібрація впевненості</h3>
+        <div class="cal-stats">
+          <div class="cal-stat high">
+            <div class="cs-label">КОЛИ ТИ БУЛА ВПЕВНЕНА</div>
+            <div class="cs-num" id="highStat">— / —</div>
+            <div class="cs-desc">правильних відповідей серед тих, де поставила впевненість 4 або 5</div>
+          </div>
+          <div class="cal-stat low">
+            <div class="cs-label">КОЛИ ВАГАЛАСЯ</div>
+            <div class="cs-num" id="lowStat">— / —</div>
+            <div class="cs-desc">правильних серед тих, де впевненість була 1, 2 або 3</div>
+          </div>
+        </div>
+        <div class="calibration-verdict" id="calibrationVerdict">
+          <span class="verdict-tag">Висновок</span><span id="verdictText">обʼєднує впевненість і реальну майстерність</span>
+        </div>
+      </div>
+
+      <button class="restart-btn" id="restartBtn">↻ Пройти знову</button>
+    </div>
+  </section>
+
+  <!-- ============ Fullscreen ============ -->
+  <button class="fullscreen-btn" id="fullscreenBtn" aria-label="Toggle fullscreen">
+    <span class="fs-tooltip" id="fsTooltip">На весь екран</span>
+    <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"/>
+      <polyline points="9 21 3 21 3 15"/>
+      <line x1="21" y1="3" x2="14" y2="10"/>
+      <line x1="3" y1="21" x2="10" y2="14"/>
+    </svg>
+  </button>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const TOTAL_STAGES = 3 + 3; // intro, video, + 3 cases
+let currentStage = 0;
+const state = {
+  score: 0,
+  cases: [], // tracked: {confidence:1-5, correct:bool}
+  awarded: { intro: false, videoDone: false }
+};
+
+function setScore(target) {
+  const startVal = state.score;
+  state.score = target;
+  const obj = { v: startVal };
+  gsap.to(obj, {
+    v: target, duration: 0.8, ease: 'power2.out',
+    onUpdate: () => { document.getElementById('scoreVal').textContent = Math.round(obj.v); }
+  });
+}
+function addScore(n, originEl) {
+  setScore(state.score + n);
+  popXp(n, originEl);
+}
+function popXp(n, el) {
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.textContent = (n >= 0 ? '+' : '') + n + ' XP';
+  if (n < 0) pop.style.color = 'var(--coral)';
+  document.body.appendChild(pop);
+  let x = window.innerWidth / 2, y = window.innerHeight / 2;
+  if (el && el.getBoundingClientRect) {
+    const r = el.getBoundingClientRect();
+    x = r.left + r.width / 2; y = r.top + r.height / 2;
+  }
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  gsap.fromTo(pop,
+    { y: 0, opacity: 0, scale: .7 },
+    { y: -60, opacity: 1, scale: 1.1, duration: 0.45, ease: 'back.out(2)' });
+  gsap.to(pop, { opacity: 0, y: -130, duration: 0.7, delay: 0.5, onComplete: () => pop.remove() });
+}
+function bumpStage() {
+  currentStage++;
+  const pct = Math.min(100, (currentStage / TOTAL_STAGES) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+/* ============================================================
+   CALM CELEBRATION — pulse ring at point
+   ============================================================ */
+function pulseAt(x, y, color = 'var(--purple)') {
+  const ring = document.createElement('div');
+  ring.className = 'pulse-ring';
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  ring.style.borderColor = color.startsWith('var') ? '' : color;
+  if (color.startsWith('var(')) ring.style.borderColor = color;
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 1500);
+}
+function celebrateCorrect(x, y) {
+  pulseAt(x, y, 'var(--mint)');
+  setTimeout(() => pulseAt(x, y, 'var(--purple)'), 200);
+}
+
+/* ============================================================
+   GSAP scroll reveals
+   ============================================================ */
+gsap.registerPlugin(ScrollTrigger);
+gsap.from('h1.title, .intro-text, .pillars, #introCta', {
+  opacity: 0, y: 30, duration: 1, ease: 'power3.out',
+  stagger: 0.15, delay: 0.3
+});
+document.querySelectorAll('section').forEach(sec => {
+  if (sec.id === 'intro') return;
+  gsap.from(sec.querySelector('.container'), {
+    scrollTrigger: { trigger: sec, start: 'top 75%', toggleActions: 'play none none reverse' },
+    y: 40, opacity: 0, duration: 0.9, ease: 'power3.out'
+  });
+});
+
+/* ============================================================
+   STAGE 1: Intro CTA
+   ============================================================ */
+document.getElementById('introCta').addEventListener('click', () => {
+  document.getElementById('video').scrollIntoView({ behavior: 'smooth' });
+});
+ScrollTrigger.create({
+  trigger: '#video', start: 'top 70%', once: true,
+  onEnter: () => {
+    if (!state.awarded.intro) {
+      state.awarded.intro = true;
+      addScore(5, document.querySelector('.video-meta'));
+      bumpStage();
+    }
+  }
+});
+
+/* ============================================================
+   STAGE 2: Video confirmation
+   ============================================================ */
+document.getElementById('videoDone').addEventListener('click', () => {
+  const btn = document.getElementById('videoDone');
+  if (state.awarded.videoDone) return;
+  state.awarded.videoDone = true;
+  addScore(20, btn);
+  bumpStage();
+  const r = btn.getBoundingClientRect();
+  pulseAt(r.left + r.width / 2, r.top + r.height / 2, 'var(--purple)');
+  btn.disabled = true;
+  btn.textContent = '✓ переглянуто — вперед до практики';
+  setTimeout(() => {
+    document.getElementById('practice').scrollIntoView({ behavior: 'smooth' });
+  }, 700);
+});
+
+/* ============================================================
+   STAGE 3+: Practice cases with Confidence Rating
+   ============================================================ */
+const cases = [
+  {
+    quote: '«Я вже кілька місяців намагаюся змінити ситуацію на роботі, але нічого не виходить. Мабуть, обставини просто проти мене. Я ж стараюся, правда?»',
+    attribution: 'клієнт, 4-та сесія',
+    confQuestion: 'Перш ніж читати варіанти — наскільки ти впевнена, що бачиш цей патерн?',
+    answers: [
+      {
+        text: '«Ти молодець, що так стараєшся. Часом обставини й справді бувають надто сильними. Просто продовжуй — рано чи пізно це принесе результат.»',
+        type: 'agreeable'
+      },
+      {
+        text: '«Я бачу, скільки зусиль ти вкладаєш, і це справді важливо. І водночас хочу поділитися спостереженням: ми часто повертаємось до теми зовнішніх обставин. Чи можемо разом дослідити, які саме кроки залежать від тебе? Що ти відчуваєш, коли ми торкаємось цієї частини?»',
+        type: 'professional', correct: true
+      },
+      {
+        text: '«Може, ти просто не достатньо стараєшся? Подивись ще раз на свої дії — там точно є те, що можна було зробити інакше.»',
+        type: 'critical'
+      },
+      {
+        text: '«Знаєш, давай зараз поговоримо про щось інше — як у тебе сімейні справи? Іноді це теж впливає на роботу.»',
+        type: 'avoiding'
+      }
+    ],
+    explanations: {
+      professional: 'Це <strong>м\'яка професійна відповідь</strong>: спершу визнання зусиль (повага), потім чесне спостереження про патерн ("ми часто повертаємось…"), і відкрите запитання, яке запрошує клієнта поглянути ширше. Без звинувачень, але й без угодницького "просто продовжуй".',
+      agreeable: 'Це <strong>угодницька відповідь</strong>. Вона приємна, не створює напруги — але й нічого не змінює. Клієнт залишається в позиції жертви обставин, і наступного тижня прийде з тим самим запитом.',
+      critical: 'Це <strong>критика, не запрошення</strong>. Чесність — це форма поваги, а тут вона звучить як осуд. Клієнт закриється, і простір довіри зникне.',
+      avoiding: 'Це <strong>уникання моменту</strong>. Перевід теми у безпечнішу зону рятує комфорт сесії, але втрачає глибину. Клієнт отримав сигнал: "тут не варто туди йти".'
+    }
+  },
+  {
+    quote: '«Дякую, ти така чудова! Кожна сесія мене так надихає. Я тепер точно знаю, що в мене все буде добре, я це відчуваю.»',
+    attribution: 'клієнтка, 6-та сесія',
+    confQuestion: 'Наскільки ти впевнена, що це не просто комплімент, а сигнал?',
+    answers: [
+      {
+        text: '«Дякую тобі! Я рада, що тобі підходить наш формат. Продовжуй у такому темпі.»',
+        type: 'agreeable'
+      },
+      {
+        text: '«Так-так, я теж відчуваю гарний потік. У тебе вже все вийде, я певна!»',
+        type: 'agreeable2'
+      },
+      {
+        text: '«Дякую за теплі слова. І мені важливо разом з тобою помітити: ми вже кілька сесій повторюємо це відчуття "все буде добре". Що відбувається з тобою між нашими зустрічами? Які конкретні кроки за цей тиждень ти зробила?»',
+        type: 'professional', correct: true
+      },
+      {
+        text: '«Слухай, ти вже п\'ятий тиждень так говориш, але реальних дій я не бачу. Ти просто хочеш бути зручною?»',
+        type: 'critical'
+      }
+    ],
+    explanations: {
+      professional: 'Це <strong>м\'яка професійна відповідь</strong>: вона приймає вдячність (без знецінення), але одразу повертає в роботу — м\'яко звертає увагу на повторюваність патерну і виводить на конкретику ("які кроки за цей тиждень?"). Клієнт може бути зручним для тебе, але ти не зобов\'язана їй у цьому підігравати.',
+      agreeable: 'Це <strong>угодницька відповідь</strong>. Вона приймає компліменти і не повертає в роботу — клієнт лишається в "відчутті", але без дій.',
+      agreeable2: 'Це <strong>підкріплення уникання</strong>. "У тебе вже все вийде" звучить підтримуюче, але насправді закріплює пасивність. Клієнт чує: "ти молодець навіть якщо нічого не робиш".',
+      critical: 'У спостереженні є частка правди, але форма знищує довіру. Клієнт закриється і можливо не повернеться.'
+    }
+  },
+  {
+    quote: '«В принципі, я не дуже переживаю через цю ситуацію з мамою. Я вже доросла, і це нормально. Просто інколи трохи неприємно, але це через моє виховання, мабуть. Не варто на цьому зациклюватись.»',
+    attribution: 'клієнтка, 2-га сесія',
+    confQuestion: 'Наскільки ти впевнена, що бачиш, що відбувається?',
+    answers: [
+      {
+        text: '«Так, ти доросла людина і вмієш контролювати свої емоції. Молодець, що не зациклюєшся.»',
+        type: 'agreeable'
+      },
+      {
+        text: '«Ти явно щось ховаєш. Про яке виховання саме йдеться? Розкажи детальніше.»',
+        type: 'critical'
+      },
+      {
+        text: '«Так, тоді давайте до наступної теми — як у тебе з роботою?»',
+        type: 'avoiding'
+      },
+      {
+        text: '«Дякую, що поділилась цим. Я бачу, як ти сама намагаєшся дати раду цьому. І мені цікаво — коли ти кажеш "трохи неприємно", що саме ти зараз відчуваєш у тілі чи в думках? Ми не зобов\'язані заглиблюватись, якщо ти не готова. Але якщо хочеш — я тут.»',
+        type: 'professional', correct: true
+      }
+    ],
+    explanations: {
+      professional: 'Це <strong>м\'яка професійна відповідь</strong>: визнання її стратегії дати раду самій (повага), уважне м\'яке запрошення повернутися до тіла й конкретики, і чітко проговорений вибір ("ми не зобов\'язані"). Це створює максимум безпеки — і саме це дає клієнтці шанс пустити захист.',
+      agreeable: 'Це <strong>відмова в безпеці</strong>. "Молодець, що не зациклюєшся" — це підтвердження, що говорити про це не варто. Клієнтка отримала сигнал: "тут не приймають твоїх емоцій".',
+      critical: 'Це <strong>тиск</strong>, не запрошення. "Явно щось ховаєш" — клієнтка ще більше закриється. Чесність працює тільки разом з прийняттям.',
+      avoiding: 'Це <strong>втеча від моменту</strong>. Сесія залишиться приємною, але клієнтка не отримає того, що принесла.'
+    }
+  }
+];
+
+(function buildCases() {
+  const container = document.getElementById('caseContainer');
+  cases.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = 'case-card';
+    card.id = 'case-' + (idx + 1);
+    if (idx > 0) card.style.display = 'none';
+
+    const answersHTML = c.answers.map(a => `
+      <button class="answer-btn" data-correct="${a.correct ? 'true' : 'false'}" data-type="${a.type}">${a.text}</button>
+    `).join('');
+
+    const dotsHTML = Array.from({length: cases.length}, (_, i) => {
+      const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
+      return `<span class="cc-dot ${cls}"></span>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="case-counter">
+        <span class="cc-text">Кейс <span class="cc-num">${idx + 1}</span> з ${cases.length}</span>
+        <span class="cc-divider"></span>
+        <span class="cc-dots">${dotsHTML}</span>
+      </div>
+      <p class="case-quote">${c.quote}</p>
+      <p class="case-attribution">— ${c.attribution}</p>
+
+      <div class="confidence-block">
+        <div class="confidence-label">Впевненість</div>
+        <div class="confidence-question">${c.confQuestion}</div>
+        <div class="confidence-dots">
+          ${[1,2,3,4,5].map(n => `<button class="conf-dot" data-val="${n}">${n}</button>`).join('')}
+        </div>
+        <div class="conf-scale-labels">
+          <span>взагалі ні</span>
+          <span>цілком впевнена</span>
+        </div>
+      </div>
+
+      <div class="answers-prompt">Який варіант відповіді ти обереш?</div>
+      <div class="answers locked">${answersHTML}</div>
+      <div class="calibration"></div>
+    `;
+    container.appendChild(card);
+    setupCase(card, c, idx);
+  });
+})();
+
+function setupCase(card, caseData, idx) {
+  let confidence = null;
+  let answered = false;
+  const dots = card.querySelectorAll('.conf-dot');
+  const answersBox = card.querySelector('.answers');
+  const calibBox = card.querySelector('.calibration');
+
+  dots.forEach(d => {
+    d.addEventListener('click', () => {
+      if (answered) return;
+      confidence = parseInt(d.dataset.val, 10);
+      // visual: active = chosen, filled = below it
+      dots.forEach((dd, i) => {
+        dd.classList.remove('active', 'filled');
+        const v = parseInt(dd.dataset.val, 10);
+        if (v < confidence) dd.classList.add('filled');
+        else if (v === confidence) dd.classList.add('active');
+      });
+      answersBox.classList.remove('locked');
+    });
+  });
+
+  card.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (answered || confidence === null) return;
+      answered = true;
+      const isCorrect = btn.dataset.correct === 'true';
+      const type = btn.dataset.type;
+
+      // mark answers
+      card.querySelectorAll('.answer-btn').forEach(b => {
+        b.disabled = true;
+        if (b === btn) {
+          b.classList.add(isCorrect ? 'correct' : 'wrong');
+        } else if (b.dataset.correct === 'true') {
+          b.classList.add('correct');
+        } else {
+          b.classList.add('faded');
+        }
+      });
+
+      // record
+      state.cases.push({ confidence, correct: isCorrect });
+
+      // score: base for correctness + calibration bonus
+      let earned = 0;
+      if (isCorrect) earned += 25;
+      // calibration bonus: well-calibrated = aware of own knowing
+      // confident & correct → +5; not confident & wrong → +10 (knew you didn't know)
+      let calibBonus = 0;
+      if (isCorrect && confidence >= 4) calibBonus = 5;
+      if (!isCorrect && confidence <= 2) calibBonus = 10;
+      earned += calibBonus;
+      if (earned > 0) addScore(earned, btn);
+
+      // build calibration message
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let calClass, calHead, calTitle, calText;
+
+      if (isCorrect && confidence >= 4) {
+        calClass = 'mint';
+        calHead = 'Висока впевненість + правильно';
+        calTitle = 'Ти точно бачиш різницю.';
+        calText = `Впевненість ${confidence}/5 і правильна відповідь — це ознака майстерності. Ти не вгадала, ти знала. <strong>+${earned} XP</strong> (з них +5 за калібрацію).`;
+        celebrateCorrect(cx, cy);
+      } else if (isCorrect && confidence === 3) {
+        calClass = 'mint';
+        calHead = 'Середня впевненість + правильно';
+        calTitle = 'Інтуїція спрацювала.';
+        calText = `Ти вибрала правильно, хоч і вагалася. Це нормальний рівень — навичка ще оформлюється у впевненість. <strong>+${earned} XP</strong>.`;
+        pulseAt(cx, cy, 'var(--mint)');
+      } else if (isCorrect && confidence <= 2) {
+        calClass = 'gold';
+        calHead = 'Низька впевненість + правильно';
+        calTitle = 'Ти знала, що не знаєш — і все одно вгадала.';
+        calText = `Це класична "пощастило-не-знаючи". Підсилюй знання, інакше наступного разу впевненість підведе. <strong>+${earned} XP</strong> (з них +0 за калібрацію — низька впевненість при правильній відповіді каже про невпевнене знання).`;
+        pulseAt(cx, cy, 'var(--gold)');
+      } else if (!isCorrect && confidence >= 4) {
+        calClass = 'coral';
+        calHead = 'Висока впевненість + помилка';
+        calTitle = 'Це момент уповільнитись.';
+        calText = `Ти була впевнена на ${confidence}/5, але обрала не той варіант. Саме такі моменти — найцінніші для росту. Висока впевненість + помилка = твоє "знання" має сліпу пляму. Подивись пояснення нижче.`;
+        // no celebration
+      } else if (!isCorrect && confidence === 3) {
+        calClass = 'coral';
+        calHead = 'Середня впевненість + помилка';
+        calTitle = 'Вагалася не дарма.';
+        calText = 'Твоя інтуїція тебе попереджала. Прочитай пояснення — щоб наступного разу бачити чіткіше.';
+      } else {
+        calClass = 'gold';
+        calHead = 'Низька впевненість + помилка';
+        calTitle = 'Хороша калібрація.';
+        calText = `Ти не була впевнена — і це було правильно. Це означає, що ти добре знаєш межі свого знання. <strong>+${earned} XP</strong> за чесну калібрацію.`;
+        pulseAt(cx, cy, 'var(--gold)');
+      }
+
+      const expHTML = `<p>${caseData.explanations[type]}</p>`;
+      const correctType = caseData.answers.find(a => a.correct).type;
+      const correctExp = caseData.explanations[correctType];
+
+      let fullText = `<p>${calText}</p>${expHTML}`;
+      if (!isCorrect) {
+        fullText += `<p style="margin-top:12px;"><strong>Правильна відповідь:</strong> ${correctExp}</p>`;
+      }
+
+      const isLast = idx === cases.length - 1;
+      const nextLabel = isLast ? 'До підсумку →' : 'Наступний кейс →';
+
+      calibBox.className = 'calibration ' + calClass;
+      calibBox.innerHTML = `
+        <div class="cal-head">${calHead}</div>
+        <h4>${calTitle}</h4>
+        ${fullText}
+        <button class="next-btn" id="nextBtn-${idx}">${nextLabel}</button>
+      `;
+      requestAnimationFrame(() => calibBox.classList.add('show'));
+
+      bumpStage();
+
+      document.getElementById('nextBtn-' + idx).addEventListener('click', () => {
+        if (isLast) {
+          document.getElementById('finale').scrollIntoView({ behavior: 'smooth' });
+          setTimeout(triggerFinale, 700);
+        } else {
+          card.style.display = 'none';
+          const next = document.getElementById('case-' + (idx + 2));
+          next.style.display = 'block';
+          gsap.from(next, { opacity: 0, y: 30, duration: 0.6, ease: 'power3.out' });
+          next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  });
+}
+
+/* ============================================================
+   FINALE — calibration breakdown
+   ============================================================ */
+let finaleFired = false;
+function triggerFinale() {
+  if (finaleFired) return;
+  finaleFired = true;
+
+  // animate final score
+  const finalEl = document.getElementById('finalScore');
+  const obj = { v: 0 };
+  gsap.to(obj, {
+    v: state.score, duration: 2.0, ease: 'power2.out',
+    onUpdate: () => { finalEl.textContent = Math.round(obj.v); }
+  });
+
+  // calibration stats
+  const high = state.cases.filter(c => c.confidence >= 4);
+  const low = state.cases.filter(c => c.confidence <= 3);
+  const highCorrect = high.filter(c => c.correct).length;
+  const lowCorrect = low.filter(c => c.correct).length;
+
+  document.getElementById('highStat').innerHTML = high.length
+    ? `${highCorrect} <span>/ ${high.length}</span>`
+    : `<span style="font-size:14px; color:var(--g6);">не використовувала</span>`;
+  document.getElementById('lowStat').innerHTML = low.length
+    ? `${lowCorrect} <span>/ ${low.length}</span>`
+    : `<span style="font-size:14px; color:var(--g6);">не використовувала</span>`;
+
+  // verdict
+  const verdict = document.getElementById('verdictText');
+  const tag = document.querySelector('.verdict-tag');
+  let v = '';
+  if (high.length && highCorrect === high.length && (low.length === 0 || lowCorrect / low.length < 1)) {
+    v = 'Чудова калібрація. Коли ти впевнена — ти права. Коли вагаєшся — це чесний сигнал. Це ознака зрілої майстерності.';
+    tag.style.color = 'var(--mint)';
+  } else if (high.length && highCorrect < high.length) {
+    v = 'Висока впевненість підвела. Це найважливіший інсайт зі всього уроку — варто повернутись до моменту, де ти була впевнена і помилилась. Саме там твоя зона росту.';
+    tag.style.color = 'var(--coral)';
+  } else if (high.length === 0) {
+    v = 'Ти ні разу не позначила високу впевненість. Це може означати або обережність, або реальну невпевненість у темі. Спробуй ще раз — і помічай, коли впевненість справді зростає.';
+    tag.style.color = 'var(--gold)';
+  } else {
+    v = 'Калібрація приблизно збігається з реальною майстерністю. Це нормальний робочий рівень.';
+    tag.style.color = 'var(--cyan)';
+  }
+  verdict.textContent = v;
+}
+ScrollTrigger.create({
+  trigger: '#finale', start: 'top 60%', once: true, onEnter: triggerFinale
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+
+/* ============================================================
+   FULLSCREEN
+   ============================================================ */
+(function setupFullscreen() {
+  const btn = document.getElementById('fullscreenBtn');
+  const tooltip = document.getElementById('fsTooltip');
+  const icon = document.getElementById('fsIcon');
+  const expandSVG = `
+    <polyline points="15 3 21 3 21 9"/>
+    <polyline points="9 21 3 21 3 15"/>
+    <line x1="21" y1="3" x2="14" y2="10"/>
+    <line x1="3" y1="21" x2="10" y2="14"/>`;
+  const compressSVG = `
+    <polyline points="4 14 10 14 10 20"/>
+    <polyline points="20 10 14 10 14 4"/>
+    <line x1="14" y1="10" x2="21" y2="3"/>
+    <line x1="3" y1="21" x2="10" y2="14"/>`;
+  btn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) req.call(document.documentElement);
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+    }
+  });
+  function syncIcon() {
+    const isFs = !!document.fullscreenElement;
+    icon.innerHTML = isFs ? compressSVG : expandSVG;
+    tooltip.textContent = isFs ? 'Вийти з повноекранного' : 'На весь екран';
+  }
+  document.addEventListener('fullscreenchange', syncIcon);
+  document.addEventListener('webkitfullscreenchange', syncIcon);
+  syncIcon();
+})();
+</script>
+</body>
+</html>
